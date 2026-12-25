@@ -2,6 +2,8 @@
 
 **Ask any AI for a pop-up card. This works out every fold, checks it, and prints it.**
 
+**[Open popupkin](https://ravistakumar.github.io/popupkin/)** on your phone or computer. Nothing to install, no account.
+
 ![A yellow card with a present on the cover opens, and a dinosaur in a party hat rises behind a birthday cake. The card closes, and nothing sticks out](docs/demo.gif)
 
 Your AI is good at jokes and bad at paper. Ask it for a pop-up card and you get a nice poem, or folds that can't work. So popupkin splits the job. The AI draws the figures and says where they stand. popupkin turns that into real pop-up mechanisms: the hidden strips, the fold lines and the glue tabs. Then it checks that nothing tears, nothing bumps on the way up, and nothing sticks out when the card is closed.
@@ -10,12 +12,12 @@ A raccoon who is sorry about your lunch. Two tired owls with a brand new owl. A 
 
 ## Make one
 
-1. Open [`popupkin.html`](popupkin.html) here on GitHub, press the download button at the top right of the file, and open the saved file in your browser. It is the whole app, and it works offline.
+1. [Open popupkin](https://ravistakumar.github.io/popupkin/).
 2. Say who the card is for and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot.
 3. Paste the answer back. Open the card slowly, by dragging it. Close it and look inside.
 4. Print it, cut it out and glue it. The first page shows how.
 
-popupkin itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
+The whole app is one file, so you can also keep it: open [`popupkin.html`](popupkin.html) here on GitHub, press the download button, and open the saved file on your computer. It works offline. popupkin itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
 
 ![An open pop-up card with a sorry raccoon who holds a sandwich, an empty paper bag, and a note that says: I owe you one sandwich](docs/page.png)
 
@@ -91,6 +93,7 @@ The full format is in the [guide the AI reads](skills/popupkin/SKILL.md), and th
 - **Is the opening real?** Yes. Where each piece is comes from the folds, for every angle. The tests measure it again on the examples and on random cards: every panel keeps its size, every fold stays joined, and nothing passes through anything else.
 - **What if a card can't work?** The page shows it anyway, with the part that sticks out. It says by how much, and writes a fix request for your AI.
 - **What does it leave out?** The thickness of the paper. That is why every figure stays at least 2 mm inside the edge.
+- **How sure is it?** The folds are checked by calculation. Nobody has cut and glued a real card yet. If yours goes wrong, please [open an issue](https://github.com/ravistakumar/popupkin/issues) with a photo.
 
 ## Licence
 
