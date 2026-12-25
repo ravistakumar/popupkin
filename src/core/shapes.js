@@ -50,7 +50,7 @@ export function clip(poly, test) {
 // Returns the outer loops, biggest first. Holes are left out, because nobody wants to cut those.
 export function cutline(polys, edge) {
   const step = 0.08, boxes = polys.map(bounds), pad = edge + step * 2, all = bounds(boxes.flatMap((b) => [[b[0], b[1]], [b[2], b[3]]]));
-  const x0 = all[0] - pad, y0 = Math.max(all[1] - pad, -pad), nx = Math.ceil((all[2] + pad - x0) / step) + 1, ny = Math.ceil((all[3] + pad - y0) / step) + 1; if (!(nx > 2 && ny > 2)) return []; const f = new Float64Array(nx * ny).fill(1);
+  const x0 = all[0] - pad, y0 = Math.max(all[1] - pad, -pad), nx = Math.ceil((all[2] + pad - x0) / step) + 1, ny = Math.ceil((all[3] + pad - y0) / step) + 1; if (!(nx > 2 && ny > 2 && nx * ny < 1e6)) return []; const f = new Float64Array(nx * ny).fill(1);
   polys.forEach((p, k) => { const [a, b, c, d] = boxes[k]; for (let j = Math.max(0, Math.floor((b - pad - y0) / step)); j < Math.min(ny, Math.ceil((d + pad - y0) / step) + 1); j++) for (let i = Math.max(0, Math.floor((a - pad - x0) / step)); i < Math.min(nx, Math.ceil((c + pad - x0) / step) + 1); i++) { const v = away(p, x0 + i * step, y0 + j * step) - edge; if (v < f[j * nx + i]) f[j * nx + i] = v; } });
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; f[k] = Math.max(f[k], -(y0 + j * step)); if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) f[k] = Math.max(f[k], 1e-3); if (Math.abs(f[k]) < 1e-9) f[k] = 1e-9; }
   // Walk along the edge of the grid's inside, keeping the inside on the left.

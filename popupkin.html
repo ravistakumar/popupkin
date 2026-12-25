@@ -200,7 +200,7 @@ function clip(poly, test) {
 // Returns the outer loops, biggest first. Holes are left out, because nobody wants to cut those.
 function cutline(polys, edge) {
   const step = 0.08, boxes = polys.map(bounds), pad = edge + step * 2, all = bounds(boxes.flatMap((b) => [[b[0], b[1]], [b[2], b[3]]]));
-  const x0 = all[0] - pad, y0 = Math.max(all[1] - pad, -pad), nx = Math.ceil((all[2] + pad - x0) / step) + 1, ny = Math.ceil((all[3] + pad - y0) / step) + 1; if (!(nx > 2 && ny > 2)) return []; const f = new Float64Array(nx * ny).fill(1);
+  const x0 = all[0] - pad, y0 = Math.max(all[1] - pad, -pad), nx = Math.ceil((all[2] + pad - x0) / step) + 1, ny = Math.ceil((all[3] + pad - y0) / step) + 1; if (!(nx > 2 && ny > 2 && nx * ny < 1e6)) return []; const f = new Float64Array(nx * ny).fill(1);
   polys.forEach((p, k) => { const [a, b, c, d] = boxes[k]; for (let j = Math.max(0, Math.floor((b - pad - y0) / step)); j < Math.min(ny, Math.ceil((d + pad - y0) / step) + 1); j++) for (let i = Math.max(0, Math.floor((a - pad - x0) / step)); i < Math.min(nx, Math.ceil((c + pad - x0) / step) + 1); i++) { const v = away(p, x0 + i * step, y0 + j * step) - edge; if (v < f[j * nx + i]) f[j * nx + i] = v; } });
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; f[k] = Math.max(f[k], -(y0 + j * step)); if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) f[k] = Math.max(f[k], 1e-3); if (Math.abs(f[k]) < 1e-9) f[k] = 1e-9; }
   // Walk along the edge of the grid's inside, keeping the inside on the left.
@@ -220,7 +220,7 @@ return { SHAPES, smooth, outlines, inside, away, area, bounds, clip, cutline };
 const m1 = await (async () => {
 // Reads what a chatbot wrote and turns it into a clean card, or a list of things to fix.
 const { unknown, clean } = m2;
-const { SHAPES } = m3;
+const { SHAPES, outlines, bounds } = m3;
 class RecipeError extends Error { constructor(problems) { super(problems.join("\n")); this.problems = problems; } }
 
 function readJson(input) {
@@ -268,6 +268,9 @@ function parseRecipe(input) {
     recipe.figures.push({ name, height: num(o.height, `${w}: "height"`, 1.5, 16, 6), x: kind === "flat" ? 0 : num(o.x, `${w}: "x"`, -8, 8, 0), depth: num(o.depth, `${w}: "depth"`, 1.5, kind === "flat" ? 17 : 9, kind === "flat" ? 7 : 3), parts: parts(o.parts, w, 60) });
   });
   if (problems.length) throw new RecipeError([...new Set(problems)].slice(0, 12));
+  // A figure is scaled until its height fits. A very low, wide one would grow to many metres.
+  for (const f of recipe.figures) { const b = bounds(f.parts.flatMap((p) => outlines(p).flat())), wide = ((b[2] - b[0]) * f.height) / Math.max(1e-6, b[3] - b[1]); if (!(wide <= 40)) problems.push(`"${f.name}" is much too wide for its height: at ${f.height} cm high it would be ${wide < 1000 ? Math.round(wide) : "more than 1000"} cm wide. Make it taller or narrower.`); }
+  if (problems.length) throw new RecipeError(problems);
   return recipe;
 }
 // The shape an AI writes, without the values that are always the same.

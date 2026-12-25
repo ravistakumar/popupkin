@@ -31,3 +31,9 @@ test("the prompts carry the wish, the guide and the card", () => {
   assert.match(changePrompt("add a hat", plain(parseRecipe(EXAMPLE))), /add a hat[^]*Cat on the keyboard/);
   assert.match(fixPrompt(["the hat sticks out"], "{ broken"), /the hat sticks out[^]*\{ broken/);
 });
+
+test("a figure that would grow to many metres is refused at once", () => {
+  const figure = (size) => ({ kind: "stage", figures: [{ name: "worm", height: 16, x: 0, depth: 3, parts: [{ shape: "box", size, at: [0, 0] }] }] });
+  for (const size of [[200, 0.02], [200, 1], [50, 10]]) { const start = Date.now(); assert.throws(() => parseRecipe(figure(size)), /too wide for its height/); assert.ok(Date.now() - start < 500); }
+  assert.equal(parseRecipe(figure([8, 10])).figures.length, 1);
+});
