@@ -1,0 +1,15 @@
+{
+  "name": "popupkin",
+  "version": "0.1.0",
+  "description": "Ask any AI for a pop-up card that rises when you open it. Every fold is worked out, checked and ready to print.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ravi Subedi",
+  "bin": { "popupkin": "bin/popupkin.mjs" },
+  "engines": { "node": ">=20" },
+  "files": ["bin", "src", "examples", "skills", "popupkin.html"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/fold.test.mjs test/print.test.mjs test/recipe.test.mjs test/tools.test.mjs"
+  }
+}

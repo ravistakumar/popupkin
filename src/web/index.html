@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>popupkin: pop-up cards that really pop up</title>
+<meta name="description" content="Ask any AI for a pop-up card. popupkin works out every fold, checks it, and prints it. Free.">
+<meta property="og:title" content="Open this card slowly">
+<meta property="og:description" content="Then print your own. Free, works with any chatbot.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233a1145'/%3E%3Cpath d='M3 25l6-9h14l6 9z' fill='%23ffd84d'/%3E%3Cpath d='M16 20c-9-6-7-14-3-14 2 0 3 2 3 3 0-1 1-3 3-3 4 0 6 8-3 14z' fill='%23ff4f8b'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<canvas id="stage" role="img" aria-label="A pop-up card"></canvas>
+<div id="grab" role="slider" tabindex="0" aria-label="Open or close the card" aria-valuemin="0" aria-valuemax="180" aria-valuenow="0"></div>
+<div id="words"><p id="what">Ask any AI for a pop-up card, then print it.</p><h2 id="title"></h2><p id="line"></p><p id="news" aria-live="polite"></p></div>
+<div id="controls"><button id="go">Open it</button><button id="peek" hidden>Look inside</button><button id="mine">Make your own</button><button id="sound" aria-label="Turn the sound off"></button></div>
+<nav id="shelf" aria-label="Example cards"><span>Try one:</span></nav>
+<aside id="panel">
+  <header>
+    <h1 aria-label="popupkin">pop<b>up</b>kin</h1>
+    <p>Ask any AI for a pop-up card. popupkin works out the folds, checks that it closes, and prints it for you to cut and glue.</p>
+  </header>
+  <section>
+    <h2>1. Who is it for?</h2>
+    <div class="switch" role="radiogroup" aria-label="Start new or change this card">
+      <label><input type="radio" name="mode" value="new" checked><span>A new card</span></label>
+      <label><input type="radio" name="mode" value="change"><span>Change this one</span></label>
+    </div>
+    <textarea id="wish" rows="3" maxlength="600" aria-label="Your idea"></textarea>
+    <button id="copy" class="main">Copy it for my AI</button>
+    <p class="hint">Now paste it into <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>, <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>, <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a> or any other chatbot.</p>
+  </section>
+  <section>
+    <h2>2. Bring back the answer</h2>
+    <textarea id="answer" rows="3" spellcheck="false" aria-label="Your AI's answer" placeholder="Paste your AI's whole answer here"></textarea>
+    <div id="trouble" role="alert" hidden>
+      <h3></h3>
+      <button id="fix">Copy a fix request for my AI</button>
+      <ul></ul>
+    </div>
+  </section>
+  <section>
+    <h2>3. Make it for real</h2>
+    <p class="hint">You need thick paper, scissors, a glue stick, a ruler and an empty pen. Every fold is drawn, and every glue tab has a letter that says where it goes.</p>
+    <button id="print" class="main">Print it</button>
+    <div class="row"><button id="film">Save a video</button><button id="share">Copy the link</button></div>
+    <p id="facts" class="hint" aria-live="polite"></p>
+  </section>
+</aside>
+<div id="paper"></div>
+<div id="toast" role="status"></div>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>
