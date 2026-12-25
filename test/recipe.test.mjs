@@ -37,3 +37,8 @@ test("a figure that would grow to many metres is refused at once", () => {
   for (const size of [[200, 0.02], [200, 1], [50, 10]]) { const start = Date.now(); assert.throws(() => parseRecipe(figure(size)), /too wide for its height/); assert.ok(Date.now() - start < 500); }
   assert.equal(parseRecipe(figure([8, 10])).figures.length, 1);
 });
+test("too many points in all are refused, and a full recipe is still folded quickly", () => {
+  const full = (lines) => ({ kind: "stage", figures: ["a", "b"].map((name, n) => ({ name, height: 14, x: 0, depth: 3 + n * 3, parts: Array.from({ length: lines }, (_, k) => ({ shape: "line", points: Array.from({ length: 50 }, (_, i) => [Math.cos(i * 2.6 + k) * 6, Math.sin(i * 2.6 + k) * 6]), thick: 0.3, color: "#e4572e" })) })) });
+  assert.throws(() => parseRecipe(full(21)), /2100. Use at most 2000/);
+  const t = process.cpuUsage(); judge(parseRecipe(full(20))); assert.ok(process.cpuUsage(t).user < 4e6);
+});

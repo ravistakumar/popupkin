@@ -47,6 +47,7 @@ export function parseRecipe(input) {
     if (!Array.isArray(o.parts) || !o.parts.length) problems.push(`${w} needs "parts".`);
     recipe.figures.push({ name, height: num(o.height, `${w}: "height"`, 1.5, 16, 6), x: kind === "flat" ? 0 : num(o.x, `${w}: "x"`, -8, 8, 0), depth: num(o.depth, `${w}: "depth"`, 1.5, kind === "flat" ? 17 : 9, kind === "flat" ? 7 : 3), parts: parts(o.parts, w, 60) });
   });
+  const dots = [recipe.cover, recipe.wall, recipe.floor, ...recipe.figures].flatMap((f) => f?.parts ?? []).reduce((a, p) => a + (p.points?.length ?? 0), 0); if (dots > 2000) problems.push(`All "points" together are ${dots}. Use at most 2000 in the whole recipe, with simpler shapes.`);
   if (problems.length) throw new RecipeError([...new Set(problems)].slice(0, 12));
   // A figure is scaled until its height fits. A very low, wide one would grow to many metres.
   for (const f of recipe.figures) { const b = bounds(f.parts.flatMap((p) => outlines(p).flat())), wide = ((b[2] - b[0]) * f.height) / Math.max(1e-6, b[3] - b[1]); if (!(wide <= 40)) problems.push(`"${f.name}" is much too wide for its height: at ${f.height} cm high it would be ${wide < 1000 ? Math.round(wide) : "more than 1000"} cm wide. Make it taller or narrower.`); }
