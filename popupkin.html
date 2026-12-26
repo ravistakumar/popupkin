@@ -1195,7 +1195,7 @@ const { EXAMPLES } = m13;
 const { bench } = m14;
 
 const $ = (id) => document.getElementById(id), canvas = $("stage"), online = location.protocol.startsWith("http"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, SHUT = 0.035;
-let current = null, card = null, scene = null, problems = [], failed = null, link = "", film = null, making = false, gift = false, guest = false, tip = "";
+let current = null, card = null, scene = null, problems = [], failed = null, link = "", film = null, making = false, gift = false, ready = false, guest = false, tip = "";
 let angle = SHUT, speed = 0, goal = SHUT, held = null, yaw = 0, turn = 0, xray = 0, peeking = false, loud = false, fresh = false, clock = 0, wait = 0;
 
 function toast(message) { $("toast").textContent = message; $("toast").classList.add("on"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("on"), 3200); }
@@ -1210,13 +1210,14 @@ function room() { let least = Infinity, who = ""; for (const f of card.figs) { c
 function news() {
   const shut = goal <= SHUT, { least, who } = room(); let text;
   if (making) text = tip;
+  else if (shut && ready) text = "This is how it arrives. Open it, or send it now.";
   else if (shut && gift) text = "Someone made this card for you. Tap it to open it.";
   else if (!shut) text = fresh ? "It folds. Nothing tears, and nothing sticks out." : "Drag the card to open and close it slowly.";
   else text = least < 0 ? `The ${who} sticks out by ${(-least).toFixed(1)} cm.` : `Shut. The ${who} fits with ${(least * 10).toFixed(0)} mm to spare.`;
-  $("news").textContent = text; $("news").classList.toggle("big", !making && (shut || fresh)); $("go").textContent = shut ? "Open it" : "Close it"; $("go").classList.toggle("calm", !shut); $("peek").hidden = !shut; if (!shut) peeking = false; $("peek").textContent = peeking ? "Cover it up" : "Look inside";
+  $("news").textContent = text; $("news").classList.toggle("big", !making && (shut || fresh)); $("go").textContent = shut ? "Open it" : "Close it"; $("go").classList.toggle("calm", !shut); $("peek").hidden = !shut || ready; if (!shut) peeking = false; $("peek").textContent = peeking ? "Cover it up" : "Look inside";
   $("grab").setAttribute("aria-valuemax", String(card.kind === "stage" ? 90 : 180)); $("grab").setAttribute("aria-valuenow", String(Math.round((goal * 180) / Math.PI) * (shut ? 0 : 1)));
 }
-function swing(open, noisy = true) { if (!open) fresh = false; else { gift = false; document.body.classList.remove("gift"); } goal = open ? maxAngle(card.kind) : SHUT; loud = noisy; wait = 0; if (calm) angle = goal; news(); }
+function swing(open, noisy = true) { if (!open) fresh = false; else { gift = ready = false; document.body.classList.remove("gift"); } goal = open ? maxAngle(card.kind) : SHUT; loud = noisy; wait = 0; if (calm) angle = goal; news(); }
 $("go").onclick = () => { if (film || !card) return; wake(); swing(goal <= SHUT); };
 $("peek").onclick = () => { peeking = !peeking; news(); };
 
@@ -1267,9 +1268,9 @@ const maker = bench({ box: $("bench"), cards: EXAMPLES, faces: FACES, say: toast
 function make(on) { making = on; document.body.classList.toggle("making", on); if (on) { $("send").hidden = true; visit(false); } else $("yours").textContent = "Edit"; }
 // A friend who opens a link sees the card alone. The rest of the page comes back when they make one.
 function visit(on) { guest = on; document.body.classList.toggle("guest", on); $("yours").textContent = on ? "Make one like this" : "Make it yours"; }
-$("yours").onclick = () => { if (film || !card) return; wake(); if (problems.length) { toast("This card needs a fix first. See step 2."); return; } gift = false; wait = 0; make(true); maker.start(current, $("shelf").querySelector("[aria-current=true]")?.dataset.key ?? null); };
-$("done").onclick = () => { const r = maker.done(); make(false); if (!r) { swing(true, false); return; } kept.keep({ name: r.name, text: JSON.stringify(r) }); history.replaceState(null, "", location.pathname + location.search); showMine("mine0"); $("send").hidden = false; angle = SHUT; speed = 0; swing(false, false); wait = 0.5; loud = true; };
-$("yours2").onclick = () => $("yours").onclick(); $("begin").onclick = () => $("mine").onclick(); $("send").onclick = () => $("share").onclick();
+$("yours").onclick = () => { if (film || !card) return; wake(); if (problems.length) { toast("This card needs a fix first. See step 2."); return; } gift = ready = false; wait = 0; make(true); maker.start(current, $("shelf").querySelector("[aria-current=true]")?.dataset.key ?? null); };
+$("done").onclick = () => { const r = maker.done(); make(false); if (!r) { swing(true, false); return; } kept.keep({ name: r.name, text: JSON.stringify(r) }); history.replaceState(null, "", location.pathname + location.search); showMine("mine0"); $("send").hidden = false; ready = true; swing(false, false); };
+$("yours2").onclick = () => $("yours").onclick(); $("begin").onclick = () => $("mine").onclick();
 
 function open(input, { key = null, shared = false, pasted = false } = {}) {
   let recipe, next, report;
@@ -1279,7 +1280,7 @@ function open(input, { key = null, shared = false, pasted = false } = {}) {
   }
   $("toast").classList.remove("on"); current = plain(recipe); card = next; scene?.show(card); failed = null; link = ""; trouble("", []); if (!report.works) trouble("It won't fold properly yet", report.problems);
   for (const b of $("shelf").querySelectorAll("button")) b.setAttribute("aria-current", String(b.dataset.key === key)); dress(); $("send").hidden = true;
-  angle = SHUT; speed = 0; yaw = 0; peeking = false; xray = 0; swing(false, false); gift = shared && report.works; document.body.classList.toggle("gift", gift); visit(gift); wait = gift ? 0 : 0.7; news(); fresh = pasted && report.works; makeLink(); return true;
+  angle = SHUT; speed = 0; yaw = 0; peeking = false; xray = 0; swing(false, false); ready = false; gift = shared && report.works; document.body.classList.toggle("gift", gift); visit(gift); wait = gift ? 0 : 0.7; news(); fresh = pasted && report.works; makeLink(); return true;
 }
 
 const mode = () => document.querySelector("[name=mode]:checked").value, hints = { new: "A card for my sister Mia, who passed her driving test on the fifth try. She has a very old green car", change: "Give the dinosaur glasses, and write To Ben on the cover" };
@@ -1353,7 +1354,10 @@ async function unpack(s) {
 // The link is made as soon as a card opens, because Safari only allows copying right at the click.
 function makeLink() { const r = current; if (online) shorten(r).then((z) => { if (r === current) link = `${location.origin}${location.pathname}#card=${z}`; }, () => {}); }
 if (!online) $("share").textContent = "Copy to share";
-$("share").onclick = () => { if (link) send({ title: document.title, url: link, copied: "Link copied. Your friend gets to open the card.", say: toast }); else if (current) send({ title: document.title, text: JSON.stringify(current, null, 2), copied: "Copied. Your friend can paste it into step 2.", say: toast }); };
+const share = (say) => { if (link) send({ title: document.title, url: link, copied: "Link copied. Your friend gets to open the card.", say }); else if (current) send({ title: document.title, text: JSON.stringify(current, null, 2), copied: "Copied. Your friend can paste it into step 2.", say }); };
+$("share").onclick = () => share(toast);
+// "Send it" answers on the button itself, so no message covers the card or the show.
+$("send").onclick = () => share((m) => { const b = $("send"); if (!m.startsWith("Link copied")) { toast(m); return; } b.textContent = "Link copied"; clearTimeout(share.timer); share.timer = setTimeout(() => { b.textContent = "Send it"; }, 3000); });
 const brokenLink = () => trouble("This link is broken", ["Part of the link is missing. Ask for it again, or start a new card."], { fixable: false });
 async function fromLink() {
   if (!location.hash.startsWith("#card=")) return false; const m = location.hash.match(/^#card=([\w-]+)$/) ?? [];
