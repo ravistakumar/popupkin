@@ -1,12 +1,12 @@
 # popupkin
 
-**Ask any AI for a pop-up card. popupkin works out every fold, checks it, and prints it.**
+**Put your own words in a pop-up card and send it to a friend. Or ask any AI for a new one, and print it to cut and glue.**
 
 **[Open popupkin](https://ravistakumar.github.io/popupkin/)** on your phone or computer. Nothing to install, no account.
 
-[![Someone types an idea into popupkin, copies it for their AI, and the AI writes a small recipe. They paste the recipe back, and a pop-up card with a sorry raccoon closes flat and opens again. Then the printed sheets slide in.](docs/film.gif)](docs/film.mp4)
+[![Someone presses Make it yours on a pop-up birthday card, swaps the cake for a ghost and writes their own words. They press Send it, and a friend opens the link, sees a closed card and opens it: a dinosaur in a party hat rises behind the ghost. Then someone asks an AI for a sorry card, copies its answer and pastes it back, and a card with a sorry raccoon opens. They press Print it, and the printed sheets slide in.](docs/film.gif)](docs/film.mp4)
 
-<sub>25 seconds, no sound. [Sharper video](docs/film.mp4). The page is real. The chat is a mock-up, and its answer is [one of the examples](examples/lunch.json).</sub>
+<sub>45 seconds, no sound. [Sharper video](docs/film.mp4). The page is real. The chats are mock-ups, and the AI's answer is [one of the examples](examples/lunch.json).</sub>
 
 Your AI is good at jokes and bad at paper. Ask it for a pop-up card and you get a nice poem, or folds that can't work. So popupkin splits the job. The AI draws the figures and says where they stand. popupkin turns that into real pop-up mechanisms: the hidden strips, the fold lines and the glue tabs. Then it checks that nothing tears, nothing bumps on the way up, and nothing sticks out when the card is closed.
 
