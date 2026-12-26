@@ -1,10 +1,12 @@
 # popupkin
 
-**Ask any AI for a pop-up card. This works out every fold, checks it, and prints it.**
+**Ask any AI for a pop-up card. popupkin works out every fold, checks it, and prints it.**
 
 **[Open popupkin](https://ravistakumar.github.io/popupkin/)** on your phone or computer. Nothing to install, no account.
 
-![A yellow card with a present on the cover opens, and a dinosaur in a party hat rises behind a birthday cake. The card closes, and nothing sticks out](docs/demo.gif)
+[![Someone types an idea into popupkin, copies it for their AI, and the AI writes a small recipe. They paste the recipe back, and a pop-up card with a sorry raccoon closes flat and opens again. Then the printed sheets slide in.](docs/film.gif)](docs/film.mp4)
+
+<sub>25 seconds, no sound. [Sharper video](docs/film.mp4). The page is real. The chat is a mock-up, and its answer is [one of the examples](examples/lunch.json).</sub>
 
 Your AI is good at jokes and bad at paper. Ask it for a pop-up card and you get a nice poem, or folds that can't work. So popupkin splits the job. The AI draws the figures and says where they stand. popupkin turns that into real pop-up mechanisms: the hidden strips, the fold lines and the glue tabs. Then it checks that nothing tears, nothing bumps on the way up, and nothing sticks out when the card is closed.
 
@@ -13,13 +15,24 @@ A raccoon who is sorry about your lunch. Two tired owls with a brand new owl. A 
 ## Make one
 
 1. [Open popupkin](https://ravistakumar.github.io/popupkin/).
-2. Say who the card is for and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot.
-3. Paste the answer back. Open the card slowly, by dragging it. Close it and look inside.
-4. Print it, cut it out and glue it. The first page shows how.
+2. Say who the card is for and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot. The answer looks like code. That is right: copy all of it.
+3. Paste the answer back. The card opens. Drag it to close and open it slowly, or press **Close it**, then **Look inside**.
+4. Press **Print it**, cut it out and glue it. The first page shows how.
 
 The whole app is one file, so you can also keep it: open [`popupkin.html`](popupkin.html) here on GitHub, press the download button, and open the saved file on your computer. It works offline. popupkin itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
 
-![An open pop-up card with a sorry raccoon who holds a sandwich, an empty paper bag, and a note that says: I owe you one sandwich](docs/page.png)
+![A yellow card with a present on the cover opens, and a dinosaur in a party hat rises behind a birthday cake. The card closes, and nothing sticks out](docs/demo.gif)
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Your idea] --> B[Your AI writes<br/>a small recipe]
+    B --> C[popupkin<br/>works out the folds and checks that it closes]
+    C -->|good| D[Print, cut and glue it]
+    C -->|a problem| E[A message to paste<br/>back to your AI]
+    E --> B
+```
 
 ## Making it for real
 
@@ -67,6 +80,9 @@ It writes the page and a picture, and exits with 0 when the card is ready to pri
 
 ## What a recipe looks like
 
+<details>
+<summary>See a complete example</summary>
+
 The AI draws figures from simple shapes and says how tall they are and where they stand. It never has to think about folds. This is a complete card:
 
 ```json
@@ -87,6 +103,8 @@ The AI draws figures from simple shapes and says how tall they are and where the
 ```
 
 The full format is in the [guide the AI reads](skills/popupkin/SKILL.md), and there are six cards to start from in [`examples`](examples).
+
+</details>
 
 ## Good to know
 
