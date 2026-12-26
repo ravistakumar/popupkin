@@ -69,7 +69,7 @@ function open(input, { key = null, shared = false, pasted = false } = {}) {
   let recipe, next, report;
   try { recipe = parseRecipe(input); next = build(recipe); report = judge(recipe, next); } catch (e) {
     if (!(e instanceof RecipeError)) console.error(e); failed = shared ? null : input;
-    trouble(typeof input === "string" && !input.includes("{") ? "That isn't a card yet" : "Your AI slipped up. Send it this:", e instanceof RecipeError ? e.problems : ["popupkin couldn't fold this. Ask your AI for a simpler card."], { fixable: !shared }); return false;
+    trouble(typeof input === "string" && !/\{\s*["\u201c\u201d]/.test(input) ? "That isn't a card yet" : "Your AI slipped up. Send it this:", e instanceof RecipeError ? e.problems : ["popupkin couldn't fold this. Ask your AI for a simpler card."], { fixable: !shared }); return false;
   }
   $("toast").classList.remove("on"); current = plain(recipe); card = next; scene?.show(card); failed = null; link = ""; trouble("", []); if (!report.works) trouble("It won't fold properly yet", report.problems);
   for (const b of $("shelf").querySelectorAll("button")) b.setAttribute("aria-current", String(b.dataset.key === key)); document.documentElement.style.setProperty("--on", pale(current.table) ? "#2a0f26" : "#ffffff"); document.documentElement.style.setProperty("--table", current.table);
