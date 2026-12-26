@@ -12,7 +12,11 @@ Your AI is good at jokes and bad at paper. Ask it for a pop-up card and you get 
 
 A raccoon who is sorry about your lunch. Two tired owls with a brand new owl. A frog in the throat of somebody who needs soup.
 
-## Make one
+## Make one by hand, in a minute
+
+Press **Make it yours**. Pick a card, write your own words on the front and inside, add a cake, a balloon or a ghost that pops up, and choose the colors. Every change is folded and checked while you make it. Press **Done**, then **Send it**: your friend gets a link to a closed card, and opening it is up to them. No AI needed, and you can print this one too.
+
+## Ask an AI for a new one
 
 1. [Open popupkin](https://ravistakumar.github.io/popupkin/).
 2. Say who the card is for and tap **ChatGPT**, **Claude** or **Gemini**. Your request is copied and the chat opens: paste it there and send it. Any other chatbot works too. The answer looks like code. That is right: copy all of it.

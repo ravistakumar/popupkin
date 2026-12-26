@@ -7,14 +7,15 @@ import { Scene } from "./scene.js";
 import { wake, mute, isMuted, tape, paper, thump, fanfare, tune } from "./sound.js";
 import { copyNow, send, shelfOf, chatTrip } from "./trip.js";
 import { EXAMPLES } from "./examples.js";
+import { bench } from "./bench.js";
 
 const $ = (id) => document.getElementById(id), canvas = $("stage"), online = location.protocol.startsWith("http"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, SHUT = 0.035;
-let current = null, card = null, scene = null, problems = [], failed = null, link = "", film = null;
+let current = null, card = null, scene = null, problems = [], failed = null, link = "", film = null, making = false, gift = false, guest = false, tip = "";
 let angle = SHUT, speed = 0, goal = SHUT, held = null, yaw = 0, turn = 0, xray = 0, peeking = false, loud = false, fresh = false, clock = 0, wait = 0;
 
 function toast(message) { $("toast").textContent = message; $("toast").classList.add("on"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("on"), 3200); }
 const copy = async (value, done) => toast((await copyNow(value)) ? done : "Your browser didn't allow copying."), kept = shelfOf("popupkin");
-function trouble(title, list, { fixable = true } = {}) { const again = /^That isn/.test(title); if (again) list = ["This looks like ordinary chat. Copy your AI's whole answer and paste it here. If it only chatted, send my request again."]; $("fix").textContent = again ? "Copy my request again" : "Copy a fix request for my AI"; $("fix").dataset.again = again ? "1" : "";
+function trouble(title, list, { fixable = true } = {}) { const again = /^That isn/.test(title); if (again) list = ["This looks like ordinary chat. If your AI asked you something, answer it there first. Then copy its whole answer and paste it here. If it only chatted, send my request again."]; $("fix").textContent = again ? "Copy my request again" : "Copy a fix request for my AI"; $("fix").dataset.again = again ? "1" : "";
   problems = list; $("fix").hidden = !fixable; $("trouble").hidden = !list.length; $("trouble").querySelector("h3").textContent = title;
   $("trouble").querySelector("ul").replaceChildren(...list.map((p) => Object.assign(document.createElement("li"), { textContent: p })));
 }
@@ -23,12 +24,14 @@ function trouble(title, list, { fixable = true } = {}) { const again = /^That is
 function room() { let least = Infinity, who = ""; for (const f of card.figs) { const r = reach(card, f), l = card.kind === "stage" ? Math.min(12 - r.front, 9 - r.right, r.left + 9) : Math.min(12 - r.right, 18 - r.front, r.back); if (l < least) { least = l; who = f.name; } } return { least, who }; }
 function news() {
   const shut = goal <= SHUT, { least, who } = room(); let text;
-  if (!shut) text = fresh ? "It folds. Nothing tears, and nothing sticks out." : "Drag the card to open and close it slowly.";
+  if (making) text = tip;
+  else if (shut && gift) text = "Someone made this card for you. Tap it to open it.";
+  else if (!shut) text = fresh ? "It folds. Nothing tears, and nothing sticks out." : "Drag the card to open and close it slowly.";
   else text = least < 0 ? `The ${who} sticks out by ${(-least).toFixed(1)} cm.` : `Shut. The ${who} fits with ${(least * 10).toFixed(0)} mm to spare.`;
-  $("news").textContent = text; $("news").classList.toggle("big", shut || fresh); $("go").textContent = shut ? "Open it" : "Close it"; $("go").classList.toggle("calm", !shut); $("peek").hidden = !shut; if (!shut) peeking = false; $("peek").textContent = peeking ? "Cover it up" : "Look inside";
+  $("news").textContent = text; $("news").classList.toggle("big", !making && (shut || fresh)); $("go").textContent = shut ? "Open it" : "Close it"; $("go").classList.toggle("calm", !shut); $("peek").hidden = !shut; if (!shut) peeking = false; $("peek").textContent = peeking ? "Cover it up" : "Look inside";
   $("grab").setAttribute("aria-valuemax", String(card.kind === "stage" ? 90 : 180)); $("grab").setAttribute("aria-valuenow", String(Math.round((goal * 180) / Math.PI) * (shut ? 0 : 1)));
 }
-function swing(open, noisy = true) { if (!open) fresh = false; goal = open ? maxAngle(card.kind) : SHUT; loud = noisy; wait = 0; if (calm) angle = goal; news(); }
+function swing(open, noisy = true) { if (!open) fresh = false; else { gift = false; document.body.classList.remove("gift"); } goal = open ? maxAngle(card.kind) : SHUT; loud = noisy; wait = 0; if (calm) angle = goal; news(); }
 $("go").onclick = () => { if (film || !card) return; wake(); swing(goal <= SHUT); };
 $("peek").onclick = () => { peeking = !peeking; news(); };
 
@@ -50,12 +53,12 @@ function swinging(state, dt, most) {
 }
 const onHit = (open, hard) => { thump(open); if (open && loud && hard > 0.5) { loud = false; setTimeout(fanfare, 120); } };
 let last = 0;
-function area() { const w = canvas.clientWidth, h = canvas.clientHeight, side = innerWidth > 820; return side ? [384 + 40, Math.max(150, $("news").getBoundingClientRect().bottom + 18), w - 40, h - 172] : [14, $("news").offsetTop + $("news").offsetHeight + $("words").offsetTop + 14, w - 14, h - 164]; }
+function area() { const w = canvas.clientWidth, h = canvas.clientHeight, side = innerWidth > 820; return side ? [(guest ? 0 : 384) + 40, Math.max(150, $("news").getBoundingClientRect().bottom + 18), w - 40, h - (making ? 250 : 172)] : [14, $("news").offsetTop + $("news").offsetHeight + $("words").offsetTop + 14, w - 14, h - (making ? 274 : 164)]; }
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; clock += dt;
   if (film) film.tick(dt);
   else if (card && scene) {
-    if (wait > 0 && (wait -= dt) <= 0) swing(true, false);
+    if (wait > 0 && (wait -= dt) <= 0) swing(true, loud);
     const s = { angle, speed, goal, held, hit: onHit }, most = maxAngle(card.kind); swinging(s, dt, most); if (calm && !held) s.angle = goal; angle = s.angle; speed = s.speed; paper(calm ? 0 : speed);
     turn = held?.way === "turn" ? 0 : calm ? 0 : Math.sin(clock * 0.7) * 0.07 * Math.min(1, angle / most); xray += ((peeking && angle < 0.3 ? 1 : 0) - xray) * Math.min(1, dt * 8); if (xray < 0.004) xray = 0;
     const dots = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * dots), h = Math.round(canvas.clientHeight * dots); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -65,6 +68,24 @@ function tick(now) {
 }
 const pale = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 3 + ((n >> 8) & 255) * 6 + (n & 255)) / 2550 > 0.52; };
 
+const FACES = { dino: "🦖", lunch: "🦝", owls: "🦉", frog: "🐸", snail: "🐌", cactus: "🌵" };
+function dress() {
+  document.documentElement.style.setProperty("--on", pale(current.table) ? "#2a0f26" : "#ffffff"); document.documentElement.style.setProperty("--table", current.table);
+  $("title").textContent = current.name; $("line").textContent = current.line; document.title = `${current.name}, a popupkin card`; canvas.setAttribute("aria-label", `A pop-up card: ${current.name}. ${current.line} Inside: ${card.figs.map((f) => f.name).join(", ")}.`);
+  $("facts").textContent = `The card is ${card.kind === "stage" ? "18 cm wide and 12 cm high" : "12 cm wide and 18 cm high"}. ${allPages(card).length + 1} pages to print, for A4 or Letter.`;
+}
+// Making a card yours by hand: every change is folded and checked, and the card stays as open as it was.
+const maker = bench({ box: $("bench"), cards: EXAMPLES, faces: FACES, say: toast, hint: (t) => { tip = t; if (making) news(); }, look: (on) => { if (!card) return; peeking = false; if (on !== goal > SHUT) swing(on, false); }, show(r) {
+  let recipe, next; try { recipe = parseRecipe(r); next = build(recipe); if (!judge(recipe, next).works) return false; } catch { return false; }
+  const most = maxAngle(next.kind); if (goal > SHUT) goal = most; angle = Math.min(angle, most); current = plain(recipe); card = next; scene?.show(card); trouble("", []); dress(); news(); makeLink(); return true;
+} });
+function make(on) { making = on; document.body.classList.toggle("making", on); if (on) { $("send").hidden = true; visit(false); } else $("yours").textContent = "Edit"; }
+// A friend who opens a link sees the card alone. The rest of the page comes back when they make one.
+function visit(on) { guest = on; document.body.classList.toggle("guest", on); $("yours").textContent = on ? "Make one like this" : "Make it yours"; }
+$("yours").onclick = () => { if (film || !card) return; wake(); if (problems.length) { toast("This card needs a fix first. See step 2."); return; } gift = false; wait = 0; make(true); maker.start(current, $("shelf").querySelector("[aria-current=true]")?.dataset.key ?? null); };
+$("done").onclick = () => { const r = maker.done(); make(false); if (!r) { swing(true, false); return; } kept.keep({ name: r.name, text: JSON.stringify(r) }); history.replaceState(null, "", location.pathname + location.search); showMine("mine0"); $("send").hidden = false; angle = SHUT; speed = 0; swing(false, false); wait = 0.5; loud = true; };
+$("yours2").onclick = () => $("yours").onclick(); $("begin").onclick = () => $("mine").onclick(); $("send").onclick = () => $("share").onclick();
+
 function open(input, { key = null, shared = false, pasted = false } = {}) {
   let recipe, next, report;
   try { recipe = parseRecipe(input); next = build(recipe); report = judge(recipe, next); } catch (e) {
@@ -72,10 +93,8 @@ function open(input, { key = null, shared = false, pasted = false } = {}) {
     trouble(typeof input === "string" && !/\{\s*["\u201c\u201d]/.test(input) ? "That isn't a card yet" : "Your AI slipped up. Send it this:", e instanceof RecipeError ? e.problems : ["popupkin couldn't fold this. Ask your AI for a simpler card."], { fixable: !shared }); return false;
   }
   $("toast").classList.remove("on"); current = plain(recipe); card = next; scene?.show(card); failed = null; link = ""; trouble("", []); if (!report.works) trouble("It won't fold properly yet", report.problems);
-  for (const b of $("shelf").querySelectorAll("button")) b.setAttribute("aria-current", String(b.dataset.key === key)); document.documentElement.style.setProperty("--on", pale(current.table) ? "#2a0f26" : "#ffffff"); document.documentElement.style.setProperty("--table", current.table);
-  $("title").textContent = current.name; $("line").textContent = current.line; document.title = `${current.name}, a popupkin card`; canvas.setAttribute("aria-label", `A pop-up card: ${current.name}. ${current.line} Inside: ${card.figs.map((f) => f.name).join(", ")}.`);
-  $("facts").textContent = `The card is ${card.kind === "stage" ? "18 cm wide and 12 cm high" : "12 cm wide and 18 cm high"}. ${allPages(card).length + 1} pages to print, for A4 or Letter.`;
-  angle = SHUT; speed = 0; yaw = 0; peeking = false; xray = 0; swing(false, false); wait = 0.7; fresh = pasted && report.works; makeLink(); return true;
+  for (const b of $("shelf").querySelectorAll("button")) b.setAttribute("aria-current", String(b.dataset.key === key)); dress(); $("send").hidden = true;
+  angle = SHUT; speed = 0; yaw = 0; peeking = false; xray = 0; swing(false, false); gift = shared && report.works; document.body.classList.toggle("gift", gift); visit(gift); wait = gift ? 0 : 0.7; news(); fresh = pasted && report.works; makeLink(); return true;
 }
 
 const mode = () => document.querySelector("[name=mode]:checked").value, hints = { new: "A card for my sister Mia, who passed her driving test on the fifth try. She has a very old green car", change: "Give the dinosaur glasses, and write To Ben on the cover" };
@@ -149,7 +168,7 @@ async function unpack(s) {
 // The link is made as soon as a card opens, because Safari only allows copying right at the click.
 function makeLink() { const r = current; if (online) shorten(r).then((z) => { if (r === current) link = `${location.origin}${location.pathname}#card=${z}`; }, () => {}); }
 if (!online) $("share").textContent = "Copy to share";
-$("share").onclick = () => { if (link) send({ title: document.title, url: link, copied: "Link copied. Your friend gets to open the card.", say: toast }); else if (current) copy(JSON.stringify(current, null, 2), "Copied. Your friend can paste it into step 2."); };
+$("share").onclick = () => { if (link) send({ title: document.title, url: link, copied: "Link copied. Your friend gets to open the card.", say: toast }); else if (current) send({ title: document.title, text: JSON.stringify(current, null, 2), copied: "Copied. Your friend can paste it into step 2.", say: toast }); };
 const brokenLink = () => trouble("This link is broken", ["Part of the link is missing. Ask for it again, or start a new card."], { fixable: false });
 async function fromLink() {
   if (!location.hash.startsWith("#card=")) return false; const m = location.hash.match(/^#card=([\w-]+)$/) ?? [];
@@ -157,7 +176,6 @@ async function fromLink() {
 }
 addEventListener("hashchange", fromLink);
 
-const FACES = { dino: "🦖", lunch: "🦝", owls: "🦉", frog: "🐸", snail: "🐌", cactus: "🌵" };
 // Your own come first. They are kept in this browser only.
 function showMine(now = "") {
   $("shelf").querySelectorAll("[data-mine]").forEach((b) => b.remove()); $("forget").hidden = !kept.list().length && !kept.wish;
@@ -167,7 +185,7 @@ function showMine(now = "") {
     b.setAttribute("aria-current", String(b.dataset.key === now)); b.onclick = () => { if (film) return; history.replaceState(null, "", location.pathname + location.search); $("answer").value = ""; open(o.text, { key: b.dataset.key }); scrollTo({ top: 0 }); }; $("shelf").insertBefore(b, at);
   });
 }
-$("forget").onclick = () => { kept.clear(); $("wish").value = ""; travel.home(); showMine(); toast("Forgotten. Nothing of yours is kept here now."); };
+$("forget").onclick = () => { const mid = making; if (mid) { maker.done(); make(false); $("yours").textContent = "Make your own"; } kept.clear(); $("wish").value = ""; travel.home(); showMine(); travel.clean(mid); toast("Forgotten. Nothing of yours is kept here now."); };
 for (const [key, r] of Object.entries(EXAMPLES)) {
   const b = document.createElement("button"); b.dataset.key = key; b.setAttribute("aria-label", r.name); b.title = r.name; b.textContent = FACES[key];
   b.onclick = () => { if (film) return; wake(); history.replaceState(null, "", location.pathname + location.search); $("answer").value = ""; open(r, { key }); if (innerWidth <= 820) scrollTo({ top: 0, behavior: "smooth" }); }; $("shelf").append(b);
@@ -176,7 +194,7 @@ try { scene = new Scene(canvas); } catch (e) { console.error(e); $("film").hidde
 canvas.addEventListener("webglcontextlost", (e) => e.preventDefault()); canvas.addEventListener("webglcontextrestored", () => { scene = new Scene(canvas); if (card) scene.show(card); });
 showMine();
 const given = $("card-recipe"); // set when an AI agent saved this page with a card inside
-if (!(await fromLink())) { const [key, r] = Object.entries(EXAMPLES)[0]; if (!(given && open(given.textContent, { shared: true }))) open(r, { key }); if (location.hash.startsWith("#card=")) brokenLink(); }
+if (!(await fromLink())) { const [key, r] = Object.entries(EXAMPLES)[0]; if (!(given && open(given.textContent))) open(r, { key }); if (location.hash.startsWith("#card=")) brokenLink(); }
 $("mine").onclick = () => $("panel").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); document.body.classList.add("there");
 requestAnimationFrame(tick);
 window.popupkin = { get card() { return card; }, get angle() { return angle; }, swing, sheets };
