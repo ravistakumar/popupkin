@@ -15,8 +15,8 @@ A raccoon who is sorry about your lunch. Two tired owls with a brand new owl. A 
 ## Make one
 
 1. [Open popupkin](https://ravistakumar.github.io/popupkin/).
-2. Say who the card is for and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot. The answer looks like code. That is right: copy all of it.
-3. Paste the answer back. The card opens. Drag it to close and open it slowly, or press **Close it**, then **Look inside**.
+2. Say who the card is for and tap **ChatGPT**, **Claude** or **Gemini**. Your request is copied and the chat opens: paste it there and send it. Any other chatbot works too. The answer looks like code. That is right: copy all of it.
+3. Come back and press **Paste the answer**. The card opens. Drag it to close and open it slowly, or press **Close it**, then **Look inside**.
 4. Press **Print it**, cut it out and glue it. The first page shows how.
 
 The whole app is one file, so you can also keep it: open [`popupkin.html`](popupkin.html) here on GitHub, press the download button, and open the saved file on your computer. It works offline. popupkin itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
